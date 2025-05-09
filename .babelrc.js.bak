@@ -1,0 +1,20 @@
+// Use Babel only in test environments, allowing SWC for development and production
+const isTest = process.env.NODE_ENV === 'test';
+
+// If we're in a test environment, use Babel with React and TypeScript presets
+// Otherwise, return an empty config to let SWC handle transpilation
+module.exports = isTest ? {
+    presets: [
+        ['@babel/preset-env', { targets: { node: 'current' } }],
+        '@babel/preset-typescript',
+        ['@babel/preset-react', { runtime: 'automatic' }]
+    ],
+    // Make sure we're only applying to test files
+    only: [
+        './src/**/*.test.ts',
+        './src/**/*.test.tsx',
+        './__tests__/**/*.ts',
+        './__tests__/**/*.tsx',
+        './jest.setup.js'
+    ],
+} : {}; // Empty config for non-test environments so SWC takes over

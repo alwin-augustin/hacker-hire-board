@@ -1,0 +1,2 @@
+# Ignore types directory that's causing issues with current TypeScript version
+src/types/**/*

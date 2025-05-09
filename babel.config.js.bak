@@ -1,0 +1,12 @@
+// This file is explicitly for Jest tests only
+// Next.js will use SWC for development and production
+const isTest = process.env.NODE_ENV === 'test';
+
+// Only apply Babel configuration in a test environment
+module.exports = isTest ? {
+    presets: [
+        ['@babel/preset-env', { targets: { node: 'current' } }],
+        '@babel/preset-typescript',
+        ['@babel/preset-react', { runtime: 'automatic' }]
+    ]
+} : {}; // Empty config for non-test environments
