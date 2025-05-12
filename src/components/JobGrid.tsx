@@ -213,64 +213,67 @@ export function JobGrid({ jobs, query = '', savedJobs = [], onSaveJob, isLoading
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             transition={{ duration: 0.2 }}
-                            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[9998]"
+                            className="fixed inset-0 z-[9998] bg-black/50 backdrop-blur-sm"
                             onClick={() => handleExpand(null)}
                             aria-hidden="true"
                         />
 
-                        {/* Modal card */}
+                        {/* 🆕  FLEX WRAPPER that centres first child */}
                         <motion.div
-                            initial={{ opacity: 0, y: 50, scale: 0.9 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: 50, scale: 0.9 }}
-                            transition={{
-                                duration: 0.3,
-                                type: 'spring',
-                                damping: 25,
-                                stiffness: 300,
-                                bounce: 0.2
-                            }}
-                            className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-3xl max-h-[90vh] overflow-y-auto z-[9999]"
-                            style={{ margin: 0, padding: 0, position: 'fixed' }}
-                            role="dialog"
-                            aria-modal="true"
-                            aria-labelledby="job-modal-title"
+                            // wrapper never receives translate-y animation, so centring is stable
+                            className="fixed inset-0 z-[9999] flex items-center justify-center"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
                         >
-                            <div className="relative bg-card rounded-lg shadow-2xl border border-border w-full overflow-hidden">
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="absolute right-2 top-2 z-10 hover:bg-muted/80 focus:ring-2 focus:ring-primary"
-                                    onClick={() => handleExpand(null)}
-                                    aria-label="Close modal"
-                                >
-                                    <X className="h-4 w-4" />
-                                </Button>
-
-                                <Suspense fallback={
-                                    <div className="h-96 flex items-center justify-center">
-                                        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+                            {/* Modal panel */}
+                            <motion.div
+                                initial={{ scale: 0.9 }}
+                                animate={{ scale: 1 }}
+                                exit={{ scale: 0.9 }}
+                                transition={{
+                                    duration: 0.3,
+                                    type: 'spring',
+                                    damping: 25,
+                                    stiffness: 300,
+                                }}
+                                role="dialog"
+                                aria-modal="true"
+                                aria-labelledby="job-modal-title"
+                                className="w-full max-w-3xl max-h-[90vh] overflow-y-auto"
+                            >
+                                <div className="relative bg-card rounded-lg shadow-2xl border border-border w-full overflow-hidden">
+                                    <div className="flex justify-end items-center p-2">
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            className="z-10 hover:bg-muted/80 focus:ring-2 focus:ring-primary"
+                                            onClick={() => handleExpand(null)}
+                                            aria-label="Close modal"
+                                        >
+                                            <X className="h-4 w-4" />
+                                        </Button>
                                     </div>
-                                }>
-                                    <ExpandedJobCard
-                                        job={expandedJob}
-                                        expandedId={expandedId}
-                                        onExpand={handleExpand}
-                                        isSaved={savedJobs.includes(expandedJob.id)}
-                                        onSave={onSaveJob}
-                                        onEmailClick={() => {
-                                            if (expandedJob.email) {
-                                                window.open(`mailto:${expandedJob.email}`, '_blank');
-                                            }
-                                        }}
-                                        onLinkClick={() => {
-                                            if (expandedJob.url) {
-                                                window.open(expandedJob.url, '_blank', 'noopener,noreferrer');
-                                            }
-                                        }}
-                                    />
-                                </Suspense>
-                            </div>
+
+                                    <Suspense
+                                        fallback={
+                                            <div className="h-96 flex items-center justify-center">
+                                                <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+                                            </div>
+                                        }
+                                    >
+                                        <ExpandedJobCard
+                                            job={expandedJob}
+                                            expandedId={expandedId}
+                                            onExpand={handleExpand}
+                                            isSaved={savedJobs.includes(expandedJob.id)}
+                                            onSave={onSaveJob}
+                                            onEmailClick={() => expandedJob.email && window.open(`mailto:${expandedJob.email}`, '_blank')}
+                                            onLinkClick={() => expandedJob.url && window.open(expandedJob.url, '_blank', 'noopener,noreferrer')}
+                                        />
+                                    </Suspense>
+                                </div>
+                            </motion.div>
                         </motion.div>
                     </>
                 )}

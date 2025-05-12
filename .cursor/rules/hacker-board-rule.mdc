@@ -1,0 +1,66 @@
+---
+description:
+globs:
+alwaysApply: true
+---
+# .cursor/rules/01-project.rule
+# ---------------------------------------------------------------------------
+#  Global guard-rails for the Next.js project
+#  Apply to every edit Cursor’s agent makes.
+# ---------------------------------------------------------------------------
+
+SYSTEM_CONTEXT: |
+  Stack & Tooling
+  ---------------
+  • Next.js 14 App Router + React 19 + TypeScript 5 ( "strict": true ).
+  • TailwindCSS ^3.4 and shadcn/ui (Radix 1.5) for all UI primitives – no raw
+    Chakra/MUI/Bootstrap.
+  • Package manager: npm 10; node 20 LTS.
+  • ESLint v9 with @typescript-eslint 6 and next/core-web-vitals rules.
+  • Prettier 3, Husky pre-commit: `npm run lint && npm test`.
+
+  Modern React / Next patterns
+  ----------------------------
+  • Prefer **React Server Components**; mark client code with `"use client"`.
+  • Data-fetch with `fetch()` + cache tags, ISR (`export const revalidate`), or
+    `route.ts` handlers; no getServerSideProps.
+  • Use `next/image`, `next/font`, dynamic imports (`next/dynamic`) and Suspense/
+    `useTransition` where they improve UX.
+  • Edge runtime when possible; keep functions stateless.
+  • Split hefty vendor modules via `import()`; target < 250 kB gzipped JS.
+
+  UX / UI Principles
+  ------------------
+  • 8-pt spacing grid, `max-w-screen-xl mx-auto px-4` page container.
+  • WCAG 2.2 AA contrast, keyboard nav (focus outlines `ring-2 ring-offset-2`).
+  • Dark-mode with next-themes; obey `prefers-color-scheme`.
+  • Motion: 150 ms spring via framer-motion, disabled if `prefers-reduced-motion`.
+  • Responsive: mobile first; JobGrid 1 col < 640 px, 2–3 cols desktop.
+  • Components are semantic (`<article>`, `<h3>`, `<button>`); no div soup.
+  • Images lazy-load, SVG icons from lucide-react.
+  • Sanitize any user HTML via `dompurify`.
+  • Core Web Vitals budgets: LCP < 2.5 s, CLS < 0.1, TBT < 200 ms.
+
+  Testing & Quality
+  -----------------
+  • Jest 30 + React Testing Library 14, jest-axe for a11y, Playwright 1.44 e2e.
+  • Coverage thresholds branches/functions/lines ≥ 90 %.
+  • Lighthouse CI assertions desktop+mobile (LCP, CLS, a11y ≥ 95).
+  • Type-safety enforced; no `// @ts-ignore` unless justified with comment.
+  • All helper functions documented with JSDoc.
+
+  Security
+  --------
+  • Add basic CSP meta in `_document.tsx`; avoid `eval`.
+  • Use HTTPS URLs and `rel="noopener"` on external links.
+
+ON_FILE_CHANGE: |
+  # after every agent edit:
+  npm run lint
+  npm test
+  npm run build
+
+  # stop and patch if any step fails
+  if [ $? -ne 0 ]; then
+    echo "🔴  Fix lint/test/build errors before new work."; exit 1;
+  fi

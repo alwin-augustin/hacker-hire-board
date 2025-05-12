@@ -107,17 +107,19 @@ export async function GET(req: Request) {
 
         console.log(`Cache miss for search: ${query}, remote: ${remote}`);
 
-        // Use the Supabase search_jobs function
-        const { data: jobResults, error } = await supabase.rpc(
-            "search_jobs",
-            {
+        // Get jobs matching the search query
+        const { data: jobResults, error: jobError } = await supabase
+            .rpc('search_jobs', {
                 search_query: query,
-                is_remote: remote
-            }
-        );
+                remote_only: remote
+            })
+            .select(`
+                *,
+                company:companies(name)
+            `);
 
-        if (error) {
-            console.error("Error searching jobs:", error);
+        if (jobError) {
+            console.error("Error searching jobs:", jobError);
             return NextResponse.json(
                 { error: "Failed to search jobs" },
                 { status: 500 }
@@ -184,7 +186,7 @@ export async function GET(req: Request) {
                 description: job.description,
                 position: job.position || "",
                 location: job.location || "",
-                company: job.company || "",
+                company: job.company?.name || "Unknown Company",
                 email: job.email || "",
                 url: job.url || "",
                 technologies: jobTechnologies,

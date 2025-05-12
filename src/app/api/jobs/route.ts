@@ -15,10 +15,13 @@ const supabase = createClient(
 // Function to fetch jobs from Supabase
 async function fetchJobsFromSupabase(): Promise<JobPost[]> {
     try {
-        // Get all jobs
+        // Get all jobs with company data
         const { data: jobs, error } = await supabase
             .from("jobs")
-            .select("*")
+            .select(`
+                *,
+                company:companies(name)
+            `)
             .order("timestamp", { ascending: false });
 
         if (error) {
@@ -66,7 +69,7 @@ async function fetchJobsFromSupabase(): Promise<JobPost[]> {
                     .map((region) => region.region)
                 : [];
 
-            // Convert from snake_case to camelCase
+            // Convert from snake_case to camelCase and handle company name
             return {
                 id: job.id,
                 author: job.author,
@@ -75,7 +78,7 @@ async function fetchJobsFromSupabase(): Promise<JobPost[]> {
                 description: job.description,
                 position: job.position || "",
                 location: job.location || "",
-                company: job.company || "",
+                company: job.company?.name || "Unknown company", // Handle nested company object
                 email: job.email || "",
                 url: job.url || "",
                 technologies: jobTechnologies,

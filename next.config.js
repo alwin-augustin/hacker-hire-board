@@ -27,7 +27,6 @@ const nextConfig = {
                 hostname: '**',
             },
         ],
-        unoptimized: false, // Keep image optimization enabled
     },
     // Enable SWC minification for faster builds
     swcMinify: true,
@@ -75,14 +74,6 @@ const nextConfig = {
     experimental: {
         // Enable CSS optimization
         optimizeCss: true,
-        // Allow for more memory during builds
-        memoryBasedWorkersCount: true,
-        // Enable CSS Modules
-        esmExternals: true,
-        // Fix CSS parsing issues
-        forceSwcTransforms: true,
-        // Improve CSS module handling
-        serverComponentsExternalPackages: [],
     }
 };
 

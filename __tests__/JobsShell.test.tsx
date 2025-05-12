@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { JobsShell } from '../src/components/JobsShell';
+import JobsShell from '../src/components/JobsShell';
 import { JobPost } from '../src/types/job';
 
 // Mock the components used by JobsShell

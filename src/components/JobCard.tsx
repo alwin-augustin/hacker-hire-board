@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Briefcase, Calendar, ExternalLink, Globe, Mail, MapPin, Star } from "lucide-react";
+import { Briefcase, ExternalLink, Globe, Mail, MapPin, Star } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { cn } from "../lib/utils";
 import { JobPost } from "../types/job";
@@ -171,15 +171,6 @@ export function JobCard({
                 onKeyDown={!isModal ? handleKeyDown : undefined}
                 ref={cardRef}
             >
-                {/* New Job Indicator */}
-                {isRecent && (
-                    <div className="absolute top-0 right-0">
-                        <div className="bg-primary text-primary-foreground text-xs font-semibold py-1 px-2 rounded-bl-md rounded-tr-md">
-                            New
-                        </div>
-                    </div>
-                )}
-
                 <div className="p-5 h-full flex flex-col">
                     {/* Header section with company as title and position as subtitle */}
                     <div className="flex justify-between items-start mb-3 gap-2">
@@ -230,10 +221,6 @@ export function JobCard({
                             </p>
                         </div>
                         <div className="flex items-center gap-2">
-                            <span className="text-sm text-muted-foreground job-date whitespace-nowrap flex items-center">
-                                <Calendar className="h-3 w-3 mr-1 inline" />
-                                {displayDate}
-                            </span>
                             {onSave && (
                                 <Tooltip>
                                     <TooltipTrigger asChild>

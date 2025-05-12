@@ -24,7 +24,7 @@ interface JobsShellProps {
     initialJobs?: JobPost[];
 }
 
-export function JobsShell({ initialJobs = [] }: JobsShellProps) {
+export default function JobsShell({ initialJobs = [] }: JobsShellProps) {
     // State for search and filter
     const [query, setQuery] = useState('');
     const [remoteOnly, setRemoteOnly] = useState(false);
@@ -431,7 +431,7 @@ export function JobsShell({ initialJobs = [] }: JobsShellProps) {
 
                 <TabsContent value="all" className="mt-6">
                     <JobGrid
-                        jobs={filteredJobs} // Pass filtered jobs based on initialJobs
+                        jobs={filteredJobs}
                         query={query}
                         savedJobs={savedJobs}
                         onSaveJob={handleSaveJob}

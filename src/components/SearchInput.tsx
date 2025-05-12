@@ -1,8 +1,8 @@
 "use client";
 
-import React from "react";
 import { Search } from "lucide-react";
 import { ChangeEvent, useEffect, useState } from "react";
+import { useDebounce } from "../hooks/useDebounce";
 import { Input } from "./ui/input";
 
 interface SearchInputProps {
@@ -10,25 +10,6 @@ interface SearchInputProps {
     placeholder?: string;
     initialValue?: string;
     debounceMs?: number;
-}
-
-/**
- * Custom hook for debouncing values
- */
-function useDebounce<T>(value: T, delay: number): T {
-    const [debouncedValue, setDebouncedValue] = useState<T>(value);
-
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            setDebouncedValue(value);
-        }, delay);
-
-        return () => {
-            clearTimeout(timer);
-        };
-    }, [value, delay]);
-
-    return debouncedValue;
 }
 
 export function SearchInput({
