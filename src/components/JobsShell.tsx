@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Filter, Loader2, MapPin, Tag } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useMemo } from "react";
 import { useJobs } from "../hooks/useJobs";
 import { cn } from "../lib/utils";
 import { JobPost } from "../types/job";
@@ -59,8 +59,8 @@ export default function JobsShell({ initialJobs = [] }: JobsShellProps) {
         }
     }, []);
 
-    // Extract all unique technologies from the initial jobs
-    const allTechnologies = useCallback(() => {
+    // Extract all unique technologies from the initial jobs (optimized with useMemo)
+    const allTechnologies = useMemo(() => {
         const techSet = new Set<string>();
         jobs.forEach(job => {
             job.technologies.forEach(tech => techSet.add(tech));
@@ -301,7 +301,7 @@ export default function JobsShell({ initialJobs = [] }: JobsShellProps) {
                                         )}
                                     </div>
                                     <div className="space-y-2">
-                                        {allTechnologies().map((tech) => (
+                                        {allTechnologies.map((tech) => (
                                             <div key={tech} className="flex items-center">
                                                 <Button
                                                     variant="ghost"
@@ -417,10 +417,17 @@ export default function JobsShell({ initialJobs = [] }: JobsShellProps) {
                         {selectedTech.map(tech => (
                             <span
                                 key={tech}
-                                className="bg-blue-100 dark:bg-blue-900/20 text-blue-800 dark:text-blue-300 px-2 py-0.5 rounded-full flex items-center"
+                                className="bg-blue-100 dark:bg-blue-900/20 text-blue-800 dark:text-blue-300 px-2 py-0.5 rounded-full flex items-center cursor-pointer hover:bg-blue-200 dark:hover:bg-blue-900/30 transition-colors"
                                 onClick={() => handleTechToggle(tech)}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter' || e.key === ' ') {
+                                        e.preventDefault();
+                                        handleTechToggle(tech);
+                                    }
+                                }}
                                 role="button"
                                 tabIndex={0}
+                                aria-label={`Remove ${tech} filter`}
                             >
                                 <Tag className="h-3 w-3 mr-1" />
                                 {tech}

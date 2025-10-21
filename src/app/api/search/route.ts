@@ -1,6 +1,9 @@
 import { JobPost } from "@/types/job";
-import { createClient } from "@supabase/supabase-js";
+import { getSupabaseClient } from '@/lib/supabase';
+import { logger, logApiRequest, logApiResponse, logApiError, logCacheOperation } from '@/lib/logger';
+import { checkRateLimit, getClientIdentifier } from '@/lib/rate-limit';
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 
 // Mark this route as dynamic to avoid static generation errors
 export const dynamic = 'force-dynamic';
@@ -12,19 +15,19 @@ const searchCache = new Map<
     { data: JobPost[]; timestamp: number }
 >();
 
-// Create a Supabase client
-const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL || "",
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
-);
+// Validation schema for search parameters
+const searchParamsSchema = z.object({
+    q: z.string().min(1).max(200).trim(),
+    remote: z.enum(['true', 'false']).optional().default('false'),
+});
 
 // Generate a cache key based on the search parameters
 function generateCacheKey(query: string, remote: boolean): string {
-    return `${query}:${remote}`;
+    return `search:${query}:${remote}`;
 }
 
 // Score jobs based on the search query
-function scoreJobs(jobs: JobPost[], query: string): [JobPost, number][] {
+function scoreJobs(jobs: JobPost[], query: string): Array<[JobPost, number]> {
     const queryTerms = query
         .toLowerCase()
         .split(" ")
@@ -61,6 +64,11 @@ function scoreJobs(jobs: JobPost[], query: string): [JobPost, number][] {
             if (job.description.toLowerCase().includes(term)) {
                 score += 2;
             }
+
+            // Regions match
+            if (job.regions.some((region) => region.toLowerCase().includes(term))) {
+                score += 3;
+            }
         }
 
         return [job, score];
@@ -70,22 +78,64 @@ function scoreJobs(jobs: JobPost[], query: string): [JobPost, number][] {
 /**
  * GET /api/search
  * Searches job posts based on query parameters
- * - q: search query (required)
- * - remote: filter by remote status (1 = remote only, 0 = non-remote only)
+ * - q: search query (required, max 200 chars)
+ * - remote: filter by remote status (true/false)
  */
 export async function GET(req: Request) {
-    try {
-        // Get search query from URL parameters
-        const url = new URL(req.url);
-        const query = url.searchParams.get("q");
-        const remoteParam = url.searchParams.get("remote");
-        const remote = remoteParam === "true";
+    const startTime = Date.now();
+    const identifier = getClientIdentifier(req);
 
-        // Validate the query parameter
-        if (!query || query.trim().length === 0) {
+    try {
+        // Parse URL parameters
+        const url = new URL(req.url);
+        const rawQuery = url.searchParams.get("q");
+        const rawRemote = url.searchParams.get("remote");
+
+        logApiRequest('GET', '/api/search', {
+            identifier,
+            query: rawQuery,
+            remote: rawRemote
+        });
+
+        // Validate input parameters
+        const validationResult = searchParamsSchema.safeParse({
+            q: rawQuery,
+            remote: rawRemote || 'false',
+        });
+
+        if (!validationResult.success) {
+            const errorMessage = validationResult.error.errors[0].message;
+            logger.warn({
+                identifier,
+                errors: validationResult.error.errors
+            }, 'Invalid search parameters');
+
             return NextResponse.json(
-                { error: "Missing search query" },
+                {
+                    error: "Invalid search parameters",
+                    details: process.env.NODE_ENV === 'development' ? errorMessage : undefined
+                },
                 { status: 400 }
+            );
+        }
+
+        const { q: query, remote: remoteParam } = validationResult.data;
+        const remote = remoteParam === 'true';
+
+        // Check rate limit
+        const rateLimit = await checkRateLimit(identifier);
+        if (!rateLimit.success) {
+            logApiError('GET', '/api/search', new Error('Rate limit exceeded'), { identifier });
+            return NextResponse.json(
+                { error: "Too many requests. Please try again later." },
+                {
+                    status: 429,
+                    headers: {
+                        'X-RateLimit-Limit': rateLimit.limit.toString(),
+                        'X-RateLimit-Remaining': rateLimit.remaining.toString(),
+                        'X-RateLimit-Reset': new Date(rateLimit.reset).toISOString(),
+                    }
+                }
             );
         }
 
@@ -97,15 +147,19 @@ export async function GET(req: Request) {
         const cachedData = searchCache.get(cacheKey);
 
         if (cachedData && now - cachedData.timestamp < CACHE_TTL * 1000) {
-            console.log(`Cache hit for search: ${query}, remote: ${remote}`);
+            logCacheOperation('hit', cacheKey, { age: now - cachedData.timestamp });
+            logApiResponse('GET', '/api/search', 200, Date.now() - startTime);
             return NextResponse.json(cachedData.data, {
                 headers: {
                     "Cache-Control": `public, max-age=${CACHE_TTL}`,
+                    "X-Cache": "HIT",
                 },
             });
         }
 
-        console.log(`Cache miss for search: ${query}, remote: ${remote}`);
+        logCacheOperation('miss', cacheKey);
+
+        const supabase = getSupabaseClient();
 
         // Get jobs matching the search query
         const { data: jobResults, error: jobError } = await supabase
@@ -119,15 +173,20 @@ export async function GET(req: Request) {
             `);
 
         if (jobError) {
-            console.error("Error searching jobs:", jobError);
+            logger.error({ error: jobError, query, remote }, 'Error searching jobs');
             return NextResponse.json(
-                { error: "Failed to search jobs" },
+                {
+                    error: "Failed to search jobs",
+                    details: process.env.NODE_ENV === 'development' ? jobError.message : undefined
+                },
                 { status: 500 }
             );
         }
 
         // If no results, return empty array
         if (!jobResults || jobResults.length === 0) {
+            logger.info({ query, remote, resultCount: 0 }, 'No search results found');
+            logApiResponse('GET', '/api/search', 200, Date.now() - startTime);
             return NextResponse.json([]);
         }
 
@@ -140,9 +199,12 @@ export async function GET(req: Request) {
             .in("job_id", jobIds);
 
         if (techError) {
-            console.error("Error fetching technologies:", techError);
+            logger.error({ error: techError }, 'Error fetching technologies');
             return NextResponse.json(
-                { error: "Failed to fetch technologies" },
+                {
+                    error: "Failed to fetch technologies",
+                    details: process.env.NODE_ENV === 'development' ? techError.message : undefined
+                },
                 { status: 500 }
             );
         }
@@ -154,15 +216,18 @@ export async function GET(req: Request) {
             .in("job_id", jobIds);
 
         if (regionsError) {
-            console.error("Error fetching regions:", regionsError);
+            logger.error({ error: regionsError }, 'Error fetching regions');
             return NextResponse.json(
-                { error: "Failed to fetch regions" },
+                {
+                    error: "Failed to fetch regions",
+                    details: process.env.NODE_ENV === 'development' ? regionsError.message : undefined
+                },
                 { status: 500 }
             );
         }
 
         // Map the jobs data to the expected format
-        const mappedJobs = jobResults.map((job: any) => {
+        const mappedJobs: JobPost[] = jobResults.map((job: any) => {
             // Find technologies for this job
             const jobTechnologies = technologies
                 ? technologies
@@ -204,22 +269,43 @@ export async function GET(req: Request) {
             .sort(([_, scoreA], [__, scoreB]) => scoreB - scoreA)
             .map(([job, _]) => job);
 
+        logger.info({
+            query,
+            remote,
+            totalResults: jobResults.length,
+            scoredResults: filteredAndSortedJobs.length,
+            duration: Date.now() - startTime
+        }, 'Search completed successfully');
+
         // Update the cache
         searchCache.set(cacheKey, {
             data: filteredAndSortedJobs,
             timestamp: now,
         });
+        logCacheOperation('set', cacheKey, { resultCount: filteredAndSortedJobs.length });
+
+        logApiResponse('GET', '/api/search', 200, Date.now() - startTime);
 
         // Return the results
         return NextResponse.json(filteredAndSortedJobs, {
             headers: {
                 "Cache-Control": `public, max-age=${CACHE_TTL}`,
+                "X-Cache": "MISS",
             },
         });
     } catch (error) {
-        console.error("Error in search API:", error);
+        logApiError('GET', '/api/search', error, {
+            identifier,
+            duration: Date.now() - startTime
+        });
+
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+
         return NextResponse.json(
-            { error: "Failed to search jobs" },
+            {
+                error: "Failed to search jobs",
+                details: process.env.NODE_ENV === 'development' ? errorMessage : undefined
+            },
             { status: 500 }
         );
     }

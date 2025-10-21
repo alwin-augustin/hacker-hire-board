@@ -4,13 +4,22 @@ A modern web application to browse and search Hacker News monthly hiring threads
 
 ## Features
 
-- 🔍 Search job postings by keywords
-- 🌍 Filter remote-only jobs
-- 🔄 Automatically fetches the latest HN hiring thread
-- 🎨 Dark/light mode toggle with system preference detection
-- 📱 Fully responsive design
-- ♿ Accessibility focused
-- ⚡ Built with Next.js and TypeScript
+- 🔍 **Advanced Search** - Full-text search with intelligent scoring algorithm
+- 🌍 **Remote Filtering** - Filter by remote-only jobs and specific regions (US, EU, UK, EMEA, APAC, Worldwide)
+- 🏷️ **Technology Filters** - Multi-select filtering by programming languages and frameworks
+- 💼 **Visa Sponsorship** - Filter jobs that offer visa sponsorship
+- 🔄 **Real-time Updates** - Automatically fetches the latest HN hiring thread
+- 🎨 **Theme Support** - Dark/light mode toggle with system preference detection
+- 📱 **Fully Responsive** - Mobile-first design that works on all devices
+- ♿ **Accessibility First** - WCAG compliant with keyboard navigation support
+- ⚡ **Performance Optimized** - Built with Next.js 15 and React 19
+- 🔒 **Security Hardened** - Rate limiting, input validation, and security headers
+- 📊 **Structured Logging** - Comprehensive logging with Pino for debugging and monitoring
+- 🎯 **Type-Safe** - Full TypeScript strict mode with runtime validation
+- 💾 **Smart Caching** - Multi-level caching for optimal performance
+- 🎭 **Toast Notifications** - User-friendly feedback for actions
+- 🧪 **Well Tested** - Comprehensive unit, integration, and E2E tests
+- 🚀 **CI/CD Ready** - Automated quality checks and deployments
 
 ## Getting Started
 
@@ -34,7 +43,13 @@ npm install
 npm run dev
 ```
 
-4. Open [http://localhost:3000](http://localhost:3000) in your browser
+4. Copy `.env.example` to `.env.local` and fill in your Supabase credentials:
+
+```bash
+cp .env.example .env.local
+```
+
+5. Open [http://localhost:3002](http://localhost:3002) in your browser
 
 ## Testing
 
