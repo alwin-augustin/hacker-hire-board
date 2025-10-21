@@ -35,21 +35,6 @@ export function JobCard({
     const cardRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
 
-    // Improved timestamp handling to fix the January 1, 1970 issue
-    // HN API returns time as seconds since epoch
-    const timestampAsNumber = job.timestamp ? parseInt(job.timestamp, 10) : 0;
-
-    // HN timestamps are in seconds, JavaScript Date expects milliseconds
-    const timestampInMs = timestampAsNumber ? timestampAsNumber * 1000 : 0;
-
-    const displayDate = timestampInMs > 0
-        ? new Date(timestampInMs).toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric'
-        })
-        : 'Unknown date';
-
     // Format job company name
     const companyName = job.company || 'Unknown Company';
 
@@ -98,9 +83,6 @@ export function JobCard({
     // Limit technologies for preview
     const displayTechnologies = job.technologies.slice(0, 5);
     const remainingTechCount = job.technologies.length - 5;
-
-    // Calculate job posting age
-    const isRecent = displayDate !== 'Unknown date' && displayDate !== 'Invalid Date';
 
     // Remote status indicator
     const isRemote = job.regions.some(region => region.toLowerCase().includes('remote'));

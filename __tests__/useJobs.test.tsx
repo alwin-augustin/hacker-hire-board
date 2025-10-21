@@ -39,7 +39,7 @@ const mockJobsData: JobPost[] = [
 // Mock the SWR hook
 jest.mock('swr', () => ({
     __esModule: true,
-    default: jest.fn((_key: string, _fetcher: any, _options: any) => {
+    default: jest.fn(() => {
         return {
             data: mockJobsData,
             error: null,

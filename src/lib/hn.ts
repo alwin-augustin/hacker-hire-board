@@ -1,16 +1,6 @@
 import { RawJobPost } from '../types/job';
 
 /**
- * Algolia HN Search API endpoint
- */
-const ALGOLIA_API_URL = 'https://hn.algolia.com/api/v1/search';
-
-/**
- * Firebase Hacker News API endpoints
- */
-const FIREBASE_API_URL = 'https://hacker-news.firebaseio.com/v0';
-
-/**
  * Returns the current month and year in the format "Month YYYY"
  */
 export function getCurrentMonthYear(): string {

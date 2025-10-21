@@ -103,7 +103,7 @@ describe('JobGrid', () => {
 
         expect(screen.queryByTestId('job-card-mock')).not.toBeInTheDocument();
         expect(screen.getByText('No jobs found')).toBeInTheDocument();
-        expect(screen.getByText(/Try a different search term/)).toBeInTheDocument();
+        expect(screen.getByText(/Try adjusting your filters/)).toBeInTheDocument();
     });
 
     test('memoizes filtered jobs to avoid unnecessary recalculations', () => {

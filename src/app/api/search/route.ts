@@ -265,9 +265,9 @@ export async function GET(req: Request) {
 
         // Filter out jobs with zero score and sort by score (descending)
         const filteredAndSortedJobs = scoredJobs
-            .filter(([_, score]) => score > 0)
-            .sort(([_, scoreA], [__, scoreB]) => scoreB - scoreA)
-            .map(([job, _]) => job);
+            .filter(([, score]) => score > 0)
+            .sort(([, scoreA], [, scoreB]) => scoreB - scoreA)
+            .map(([job]) => job);
 
         logger.info({
             query,

@@ -56,12 +56,11 @@ describe('JobCard', () => {
         onExpand: mockOnExpand,
     };
 
-    test('renders job company, position, and date', () => {
+    test('renders job company, position, and location', () => {
         render(<JobCard {...defaultProps} />);
         expect(screen.getByText('Test Company')).toBeInTheDocument();
         expect(screen.getByText(/Senior Developer/)).toBeInTheDocument();
         expect(screen.getByText(/San Francisco/)).toBeInTheDocument();
-        expect(screen.getByText(/May 3, 2021/)).toBeInTheDocument();
     });
 
     test('calls onExpand when clicked', () => {

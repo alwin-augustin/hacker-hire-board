@@ -4,15 +4,14 @@ const config = {
     testEnvironment: 'jsdom',
     transform: {
         '^.+\\.(ts|tsx)$': ['ts-jest', {
-            babelConfig: {
-                presets: [
-                    ['@babel/preset-env', { targets: { node: 'current' } }],
-                    '@babel/preset-typescript',
-                    ['@babel/preset-react', { runtime: 'automatic' }]
-                ]
-            }
+            tsconfig: {
+                jsx: 'react',
+            },
         }],
     },
+    transformIgnorePatterns: [
+        'node_modules/(?!(pino|pino-pretty|zod|@upstash)/)',
+    ],
     moduleNameMapper: {
         '^@/(.*)$': '<rootDir>/src/$1',
     },
@@ -28,6 +27,7 @@ const config = {
         '!**/vendor/**'
     ],
     testPathIgnorePatterns: ['/node_modules/', '/e2e/'],
+    testMatch: ['**/__tests__/**/*.test.(ts|tsx)'],
 };
 
 module.exports = config;
