@@ -35,6 +35,7 @@ supabase db push
 ```
 
 This will create the following tables:
+
 - `jobs` - Main table for job listings
 - `job_technologies` - Junction table for job technologies
 - `job_regions` - Junction table for job regions
@@ -62,6 +63,7 @@ curl -X POST https://your-project-ref.supabase.co/functions/v1/import_jobs
 ## Database Schema
 
 ### jobs
+
 - `id` - Unique identifier (from HN)
 - `author` - Post author
 - `parent_id` - Parent thread ID
@@ -76,10 +78,12 @@ curl -X POST https://your-project-ref.supabase.co/functions/v1/import_jobs
 - `offers_visa` - Whether visa sponsorship is offered
 
 ### job_technologies
+
 - `job_id` - Reference to jobs table
 - `technology` - Technology name
 
 ### job_regions
+
 - `job_id` - Reference to jobs table
 - `region` - Region name
 

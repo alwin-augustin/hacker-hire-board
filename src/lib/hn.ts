@@ -4,8 +4,8 @@ import { RawJobPost } from '../types/job';
  * Returns the current month and year in the format "Month YYYY"
  */
 export function getCurrentMonthYear(): string {
-    const date = new Date();
-    return date.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+  const date = new Date();
+  return date.toLocaleString('en-US', { month: 'long', year: 'numeric' });
 }
 
 /**
@@ -15,16 +15,16 @@ export function getCurrentMonthYear(): string {
  * @returns Array of job posts
  */
 export async function fetchLatestHiringThread(): Promise<RawJobPost[]> {
-    try {
-        const response = await fetch('/api/get_jobs');
-        if (!response.ok) {
-            throw new Error(`Supabase API returned ${response.status}`);
-        }
-
-        const data = await response.json();
-        return data;
-    } catch (error) {
-        console.error('Error fetching jobs from Supabase:', error);
-        throw error;
+  try {
+    const response = await fetch('/api/get_jobs');
+    if (!response.ok) {
+      throw new Error(`Supabase API returned ${response.status}`);
     }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Error fetching jobs from Supabase:', error);
+    throw error;
+  }
 }

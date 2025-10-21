@@ -80,6 +80,7 @@ npm run test:e2e:ui
 ### Accessibility Testing
 
 The project leverages both:
+
 - jest-axe for component-level accessibility tests
 - Playwright with axe-core for full page accessibility testing
 

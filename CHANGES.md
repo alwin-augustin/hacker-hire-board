@@ -3,12 +3,14 @@
 ## Changes Implemented
 
 ### 1. Job Card Content Reorganization
+
 - Changed the card title to display job position instead of company name
 - Moved company name to subtitle position with location information
 - Improved information hierarchy to prioritize the most important information (position and company)
 - Added location indicator directly in the subtitle with a separator dot for better readability
 
 ### 2. Modal-based Job Detail View
+
 - Converted in-place expansion to a modal overlay approach
 - Added semi-transparent backdrop to create focus on the selected job
 - Implemented smooth animations with spring physics for a more natural feel
@@ -16,6 +18,7 @@
 - Added proper focus management for accessibility
 
 ### 3. Enhanced Interaction Options
+
 - Added multiple ways to dismiss the modal:
   - Close button in the top-right corner
   - Clicking anywhere on the backdrop
@@ -24,6 +27,7 @@
 - Fixed scrolling issues when job cards were expanded
 
 ### 4. Design Improvements
+
 - Improved visual hierarchy with clearer delineation between summary and detail views
 - Enhanced mobile experience by utilizing full screen for job details
 - Optimized the use of available screen space
