@@ -1,41 +1,35 @@
-"use client";
+'use client';
 
-import { useQuery } from 'react-query';
+import useSWR from 'swr';
 import { JobPost } from '../types/job';
 
 type UseJobsReturn = {
-    jobs: JobPost[];
-    isLoading: boolean;
-    error: Error | null;
-}
+  jobs: JobPost[];
+  isLoading: boolean;
+  error: Error | null;
+};
 
-const fetchJobs = async (): Promise<JobPost[]> => {
-    const res = await fetch('/api/jobs');
-    if (!res.ok) {
-        throw new Error('Failed to fetch jobs');
-    }
-    return res.json();
+const fetcher = async (url: string): Promise<JobPost[]> => {
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error('Failed to fetch jobs');
+  }
+  return res.json();
 };
 
 /**
- * Hook to fetch and cache job posts from the Supabase API
+ * Hook to fetch and cache job posts from the API using SWR
  */
 export function useJobs(): UseJobsReturn {
-    const { data, error, isLoading } = useQuery<JobPost[], Error>(
-        'jobs',
-        fetchJobs,
-        {
-            staleTime: 3600000, // 1 hour
-            cacheTime: 3600000, // 1 hour
-            refetchOnWindowFocus: false,
-            refetchOnMount: false,
-            refetchOnReconnect: false,
-        }
-    );
+  const { data, error, isLoading } = useSWR<JobPost[], Error>('/api/jobs', fetcher, {
+    revalidateOnFocus: false,
+    revalidateOnReconnect: false,
+    dedupingInterval: 3600000, // 1 hour
+  });
 
-    return {
-        jobs: data || [],
-        isLoading,
-        error: error || null,
-    };
+  return {
+    jobs: data || [],
+    isLoading,
+    error: error || null,
+  };
 }

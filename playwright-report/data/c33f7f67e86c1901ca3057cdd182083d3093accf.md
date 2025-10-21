@@ -18,66 +18,66 @@ Call log:
 ```yaml
 - 'heading "Application error: a client-side exception has occurred while loading localhost (see the browser console for more information)." [level=2]'
 - button "Open Next.js Dev Tools":
-  - img
+    - img
 - button "Open issues overlay": 1 Issue
 - button "Collapse issues badge":
-  - img
+    - img
 - navigation:
-  - button "previous" [disabled]:
-    - img "previous"
-  - text: 1/1
-  - button "next" [disabled]:
-    - img "next"
+    - button "previous" [disabled]:
+        - img "previous"
+    - text: 1/1
+    - button "next" [disabled]:
+        - img "next"
 - img
 - img
 - text: Next.js 15.3.1 Webpack
 - img
 - dialog "Runtime Error":
-  - text: Runtime Error
-  - button "Copy Stack Trace":
-    - img
-  - button "No related documentation found" [disabled]:
-    - img
-  - link "Learn more about enabling Node.js inspector for server code with Chrome DevTools":
-    - /url: https://nextjs.org/docs/app/building-your-application/configuring/debugging#server-side-code
-    - img
-  - paragraph: "Error: React is not defined"
-  - paragraph:
-    - img
-    - text: src/components/JobsShell.tsx (36:5) @ JobsShell
-    - button "Open in editor":
-      - img
-  - text: "34 | }; 35 | > 36 | return ( | ^ 37 | <div className=\"space-y-6\"> 38 | <div className=\"flex flex-col sm:flex-row gap-4\"> 39 | <div className=\"flex-1\">"
-  - paragraph: Call Stack 7
-  - text: JobsShell
-  - button:
-    - img
-  - text: src/components/JobsShell.tsx (36:5) _callee$
-  - button:
-    - img
-  - text: src/app/page.tsx (25:13) tryCatch
-  - button:
-    - img
-  - text: src/app/page.tsx (2:1) Generator.eval
-  - button:
-    - img
-  - text: src/app/page.tsx (2:1) Generator.eval [as next]
-  - button:
-    - img
-  - text: src/app/page.tsx (2:1) asyncGeneratorStep
-  - button:
-    - img
-  - text: src/app/page.tsx (2:1) _next
-  - button:
-    - img
-  - text: src/app/page.tsx (2:1)
-- contentinfo:
-  - region "Error feedback":
+    - text: Runtime Error
+    - button "Copy Stack Trace":
+        - img
+    - button "No related documentation found" [disabled]:
+        - img
+    - link "Learn more about enabling Node.js inspector for server code with Chrome DevTools":
+        - /url: https://nextjs.org/docs/app/building-your-application/configuring/debugging#server-side-code
+        - img
+    - paragraph: 'Error: React is not defined'
     - paragraph:
-      - link "Was this helpful?":
-        - /url: https://nextjs.org/telemetry#error-feedback
-    - button "Mark as helpful"
-    - button "Mark as not helpful"
+        - img
+        - text: src/components/JobsShell.tsx (36:5) @ JobsShell
+        - button "Open in editor":
+            - img
+    - text: '34 | }; 35 | > 36 | return ( | ^ 37 | <div className="space-y-6"> 38 | <div className="flex flex-col sm:flex-row gap-4"> 39 | <div className="flex-1">'
+    - paragraph: Call Stack 7
+    - text: JobsShell
+    - button:
+        - img
+    - text: src/components/JobsShell.tsx (36:5) _callee$
+    - button:
+        - img
+    - text: src/app/page.tsx (25:13) tryCatch
+    - button:
+        - img
+    - text: src/app/page.tsx (2:1) Generator.eval
+    - button:
+        - img
+    - text: src/app/page.tsx (2:1) Generator.eval [as next]
+    - button:
+        - img
+    - text: src/app/page.tsx (2:1) asyncGeneratorStep
+    - button:
+        - img
+    - text: src/app/page.tsx (2:1) _next
+    - button:
+        - img
+    - text: src/app/page.tsx (2:1)
+- contentinfo:
+    - region "Error feedback":
+        - paragraph:
+            - link "Was this helpful?":
+                - /url: https://nextjs.org/telemetry#error-feedback
+        - button "Mark as helpful"
+        - button "Mark as not helpful"
 ```
 
 # Test source
